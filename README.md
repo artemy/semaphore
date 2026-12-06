@@ -96,16 +96,19 @@ agy plugin install ./plugins/semaphore-hooks
 <details>
 <summary>Hook events</summary>
 
-| Light        | Antigravity events                             |
-|--------------|------------------------------------------------|
-| green        | `Stop`                                         |
-| red          | `PreInvocation`, `PostToolUse`                 |
-| yellow blink | `PreToolUse` (on `ask_question`, `run_command`)|
+| Light        | Antigravity events                                         |
+|--------------|------------------------------------------------------------|
+| green        | `Stop`                                                     |
+| red          | `PreInvocation`, `PostToolUse`                             |
+| yellow blink | `PreToolUse` (on `ask_question`, `run_command`)            |
+
+Cancelling a turn also runs `Stop`, so the light turns green.
 
 Known limitations:
 
-- Antigravity does not have `SessionStart`, `SessionEnd`, or `Interrupt` lifecycle hooks. As a result, the startup boot animation does not play automatically, and the light does not turn off when exiting the CLI session.
-- There is no dedicated `PermissionRequest` event hook; yellow blinking is triggered via `PreToolUse` on `ask_question` and `run_command`. Commands that are already permitted will briefly flash yellow before executing.
+- Antigravity runs the first hook (`SessionStart`) just before the first model call of a session, not when the CLI starts, so there is no startup animation and the light does not turn green before the first prompt. The plugin does not use `SessionStart`.
+- Antigravity has no `SessionEnd` hook, so the light does not turn off when you exit the CLI.
+- There is no `PermissionRequest` hook, so yellow comes from `PreToolUse` on `ask_question` and `run_command`. Commands that are already allowed briefly flash yellow before they run, and a command you approved stays yellow until it finishes.
 
 </details>
 
@@ -158,12 +161,15 @@ To set up the hooks without the plugin, copy the contents of [`hooks/codex-hooks
 
 | Light        | Hook events                                                    |
 |--------------|----------------------------------------------------------------|
-| green        | `SessionStart` (after the boot animation), `Stop`, `Interrupt` |
+| green        | `Stop`, `Interrupt`                                            |
 | red          | `UserPromptSubmit`, `PostToolUse`                              |
 | yellow blink | `PermissionRequest`, `PreToolUse` (on `request_user_input`)    |
 | off          | `SessionEnd`                                                   |
 
-`SessionStart` skips compaction, as in Claude Code.
+Known limitations:
+
+- Codex runs `SessionStart` with the first prompt, not at launch, so there is no startup animation and the light does not turn green before the first prompt. The hooks do not use `SessionStart`.
+- While a command you approved is running, the light stays yellow and turns red only when the command finishes. Codex has no hook that runs when you approve a permission prompt.
 
 </details>
 
@@ -190,7 +196,8 @@ Restart Copilot CLI after installing the plugin. Every hook uses `--soft` and su
 
 Known limitations:
 
-- Copilot CLI's `sessionStart` hook runs only after the first prompt, so Copilot CLI does not play a startup animation or set green before the first prompt.
+- Copilot CLI runs the first hook (`sessionStart`) with the first prompt, not at launch, so there is no startup animation and the light does not turn green before the first prompt. The plugin does not use `sessionStart`.
+- While a command you approved is running, the light stays yellow and turns red only when the command finishes. Copilot CLI has no hook that runs when you approve a permission prompt.
 
 </details>
 
