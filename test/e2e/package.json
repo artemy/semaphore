@@ -1,0 +1,17 @@
+{
+  "name": "semaphore-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests of the agent hooks: each agent's real terminal UI in a pseudo-terminal, against OpenRouter.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec hooks.test.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.337",
+    "@github/copilot": "1.0.121",
+    "@lydell/node-pty": "1.2.0-beta.18",
+    "@openai/codex": "0.172.0",
+    "@opencode/cli": "2.4.5",
+    "@xterm/headless": "6.0.0"
+  }
+}

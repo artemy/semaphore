@@ -11,9 +11,10 @@ npm install              # installs node-hid (native build)
 node ./cli.js …          # run locally
 npm install -g .         # puts the `semaphore` bin on PATH (all hooks call it)
 npm pack --dry-run       # check package contents before publishing
+npm run test:e2e         # hook e2e tests in each agent's real TUI (needs OPENROUTER_API_KEY, E2E_MODEL; see test/e2e/README.md)
 ```
 
-There are no build, lint or test scripts (`npm test` is a placeholder).
+There are no build or lint scripts, and no unit tests (`npm test` is a placeholder). The hook e2e suite in `test/e2e/` has its own `package.json` (run `npm install` there first) and is not part of the published package.
 
 `package.json` `files` only allows `cli.js` and `scripts/`. If you add a runtime file, add it to `files` too.
 
@@ -57,6 +58,7 @@ Each coding agent drives the lamp through its own integration. `README.md` has t
 When you add or edit a hook in any integration:
 
 - **Always pass `--soft`.** Hooks must not fail when the lamp is unplugged. Some agents (for example Claude Code on `SessionStart`/`UserPromptSubmit`) also feed hook stdout into the model's context, so hooks must print nothing.
+- **Run the e2e suite** for the agents you touched (`E2E_AGENTS=claude,codex npm run test:e2e`), and add a scenario to `test/e2e/hooks.test.mjs` when you fix a transition it doesn't cover. Antigravity has no e2e tests (it only serves Gemini, not OpenRouter).
 - **Keep the same colors in every agent:**
   - red steady = agent is busy
   - yellow blink = needs the user (permission prompt, question)
