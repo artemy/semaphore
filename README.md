@@ -125,14 +125,16 @@ To set up the hooks without the plugin, merge the `hooks` key from [`hooks/hooks
 <details>
 <summary>Hook events</summary>
 
-| Light        | Hook events                                                                     |
-|--------------|---------------------------------------------------------------------------------|
-| green        | `SessionStart` (after the boot animation), `Stop`, `StopFailure`, `Interrupt` |
-| red          | `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure`                         |
-| yellow blink | `PermissionRequest`, `Notification` (permission prompts and questions)          |
-| off          | `SessionEnd`                                                                    |
+| Light        | Hook events                                                                                              |
+|--------------|----------------------------------------------------------------------------------------------------------|
+| green        | `SessionStart` (after the boot animation), `Stop`, `StopFailure`, `Interrupt`, `PostCompact` (on `manual`) |
+| red          | `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `PreCompact` (on `manual`)    |
+| yellow blink | `PermissionRequest`, `Notification` (permission prompts and questions)                                   |
+| off          | `SessionEnd`                                                                                             |
 
-`SessionStart` skips compaction, so an automatic compaction mid-turn does not turn the light green.
+`/compact` turns the light red while Claude Code compacts, then green. Automatic compaction leaves the light as it is: `SessionStart` skips compaction, and the compaction hooks only match `manual`, so an automatic compaction mid-turn does not turn the light green.
+
+When you reject a permission prompt with feedback ("No", then Tab), Claude Code goes on with the turn, and `PostToolBatch` turns the light red while it answers.
 
 Known limitations:
 
@@ -160,10 +162,14 @@ To set up the hooks without the plugin, copy the contents of [`hooks/codex-hooks
 
 | Light        | Hook events                                                    |
 |--------------|----------------------------------------------------------------|
-| green        | `Stop`, `Interrupt`                                            |
-| red          | `UserPromptSubmit`, `PostToolUse`                              |
+| green        | `Stop`, `Interrupt`, `PostCompact` (on `manual`)               |
+| red          | `UserPromptSubmit`, `PostToolUse`, `PreCompact` (on `manual`)  |
 | yellow blink | `PermissionRequest`, `PreToolUse` (on `request_user_input`)    |
 | off          | `SessionEnd`                                                   |
+
+`/compact` turns the light red while Codex compacts, then green. Automatic compaction leaves the light as it is: during a turn it stays red, because the turn is still running.
+
+Declining an approval in the Codex TUI (Esc, or "No, and tell Codex what to do differently") ends the turn and runs `Interrupt`, so the light turns green.
 
 Known limitations:
 
@@ -197,6 +203,9 @@ Known limitations:
 
 - Copilot CLI runs the first hook (`sessionStart`) with the first prompt, not at launch, so there is no startup animation and the light does not turn green before the first prompt. The plugin does not use `sessionStart`.
 - While a command you approved is running, the light stays yellow and turns red only when the command finishes. Copilot CLI has no hook that runs when you approve a permission prompt.
+- Cancelling runs no hook: after Esc or "No" on a permission prompt, the light stays yellow, and after Ctrl+C on a running turn, it stays as it was. `agentStop` only runs when a turn ends by itself.
+- `/clear` runs `sessionEnd`, so the light turns off until your next prompt. The new session runs no hook before that.
+- `/compact` leaves the light green. Copilot CLI has `preCompact` but no hook that runs when compaction ends, so the plugin does not use it.
 
 </details>
 
@@ -213,10 +222,12 @@ An npm package for the plugin is planned.
 
 | Light        | OpenCode events                                                                                                        |
 |--------------|------------------------------------------------------------------------------------------------------------------------|
-| green        | `session.created`, `session.execution.succeeded`, `session.execution.failed`, `session.execution.interrupted`, `form.cancelled`, `permission.replied` (reject) |
-| red          | `session.execution.started`, `session.step.started`, `form.replied`, `permission.replied` (allow)                    |
+| green        | `session.created`, `session.execution.succeeded`, `session.execution.failed`, `session.execution.interrupted` |
+| red          | `session.execution.started`, `session.step.started`, `form.replied`, `form.cancelled`, `permission.replied`          |
 | yellow blink | `permission.asked`, `form.created`                                                                                   |
 | off          | TUI exit or TUI plugin unload (`tui.js`), server plugin unload (`index.js`)                                          |
+
+`permission.replied` and `form.cancelled` turn the light red, whatever the answer. After an allow the tool runs, and after a reject with a message the turn goes on. A plain reject, or a dismissed question, ends the turn, and `session.execution.interrupted` then turns the light green. `/compact` (ctrl+x c) runs as a turn, so the light is red while OpenCode compacts.
 
 Session events from subagent (child) sessions do not drive the light. A subagent's permission prompts and forms still do.
 

@@ -1,6 +1,6 @@
 {
   "name": "semaphore-hooks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Display Codex status on your USB-HID semaphore.",
   "author": {
     "name": "Artem Makarov"

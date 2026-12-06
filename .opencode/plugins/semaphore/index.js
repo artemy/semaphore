@@ -24,11 +24,17 @@ const LIGHT_FOR = {
   "session.execution.interrupted": GREEN,
   "session.execution.started": RED,
   "session.step.started": RED,
+  // Answering a prompt sets red, whatever the answer: the turn either goes on
+  // or ends, and a turn that ends sets green with session.execution.*. Red is
+  // also right when the prompt came from a subagent and its parent still runs.
+  // An allowed tool runs; a reject with a message goes on with the turn; a
+  // plain reject, or a dismissed question, ends it (interrupted).
   "permission.asked": YELLOW,
+  "permission.replied": RED,
   // OpenCode asks questions as forms.
   "form.created": YELLOW,
   "form.replied": RED,
-  "form.cancelled": GREEN,
+  "form.cancelled": RED,
 };
 
 // Subagent (child) sessions emit the same lifecycle events as their parent, so
@@ -57,10 +63,7 @@ function makeEventHandler() {
 
     if (childSessions.has(sessionID) && type.startsWith("session.")) return;
 
-    const light =
-      type === "permission.replied"
-        ? event?.data?.reply === "reject" ? GREEN : RED
-        : LIGHT_FOR[type];
+    const light = LIGHT_FOR[type];
     if (light) await semaphore(...light);
   };
 }
