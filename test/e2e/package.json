@@ -4,7 +4,8 @@
   "type": "module",
   "description": "End-to-end tests of the agent hooks: each agent's real terminal UI in a pseudo-terminal, against OpenRouter.",
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-reporter=spec hooks.test.mjs"
+    "test": "node --test --test-concurrency=1 --test-reporter=spec hooks.test.mjs",
+    "postinstall": "node scripts/fetch-antigravity.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.337",

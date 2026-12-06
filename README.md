@@ -102,10 +102,9 @@ agy plugin install ./plugins/semaphore-hooks
 | red          | `PreInvocation`, `PostToolUse`                             |
 | yellow blink | `PreToolUse` (on `ask_question`, `run_command`)            |
 
-Cancelling a turn also runs `Stop`, so the light turns green.
-
 Known limitations:
 
+- Cancelling runs no hook: after you deny a permission prompt or press Esc on it, the light stays yellow, and after you interrupt a turn, it stays as it was (red, or yellow during an approved command).
 - Antigravity runs the first hook (`SessionStart`) just before the first model call of a session, not when the CLI starts, so there is no startup animation and the light does not turn green before the first prompt. The plugin does not use `SessionStart`.
 - Antigravity has no `SessionEnd` hook, so the light does not turn off when you exit the CLI.
 - There is no `PermissionRequest` hook, so yellow comes from `PreToolUse` on `ask_question` and `run_command`. Commands that are already allowed briefly flash yellow before they run, and a command you approved stays yellow until it finishes.

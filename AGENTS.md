@@ -58,7 +58,7 @@ Each coding agent drives the lamp through its own integration. `README.md` has t
 When you add or edit a hook in any integration:
 
 - **Always pass `--soft`.** Hooks must not fail when the lamp is unplugged. Some agents (for example Claude Code on `SessionStart`/`UserPromptSubmit`) also feed hook stdout into the model's context, so hooks must print nothing.
-- **Run the e2e suite** for the agents you touched (`E2E_AGENTS=claude,codex npm run test:e2e`), and add a scenario to `test/e2e/hooks.test.mjs` when you fix a transition it doesn't cover. Antigravity has no e2e tests (it only serves Gemini, not OpenRouter).
+- **Run the e2e suite** for the agents you touched (`E2E_AGENTS=claude,codex npm run test:e2e`), and add a scenario to `test/e2e/hooks.test.mjs` when you fix a transition it doesn't cover. Antigravity only talks to the Gemini API, so its tests go through a local Gemini-to-OpenRouter bridge (`test/e2e/lib/gemini-bridge.mjs`).
 - **Keep the same colors in every agent:**
   - red steady = agent is busy
   - yellow blink = needs the user (permission prompt, question)

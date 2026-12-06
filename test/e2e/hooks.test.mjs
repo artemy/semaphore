@@ -14,12 +14,13 @@ import { loadConfig } from "./lib/config.mjs";
 import { Inconclusive, LAMP, sleep, TurnTimeout } from "./lib/harness.mjs";
 import { KEY, loadTuiDeps, TuiHarness } from "./lib/tui.mjs";
 
+import antigravity from "./agents/antigravity.mjs";
 import claude from "./agents/claude.mjs";
 import codex from "./agents/codex.mjs";
 import copilot from "./agents/copilot.mjs";
 import opencode from "./agents/opencode.mjs";
 
-const PROFILES = { claude, codex, copilot, opencode };
+const PROFILES = { antigravity, claude, codex, copilot, opencode };
 const config = loadConfig();
 
 const toolPrompt = (command) =>
@@ -154,6 +155,13 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
       await h.settle();
       if (profile.sessionIdAfterExit) return profile.sessionIdAfterExit(h, launch);
       return h.plainOutput().match(profile.sessionIdFromExit)?.[1];
+    };
+
+    /** The lamp is off after /exit; a todo for agents without a session-end hook. */
+    const assertOffAfterExit = async (t, since) => {
+      await t.test("off after /exit", { todo: profile.sessionEnd === false ? "known limitation: no session-end hook, see README" : false }, () => {
+        assert.equal(h.lamp.current(), LAMP.OFF, `lamp is not off after /exit${h.describe(since)}`);
+      });
     };
 
     scenario(
@@ -305,7 +313,7 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
     scenario("/exit: off", async (t, since) => {
       sessionId = await exitTui();
       t.diagnostic(`session id: ${sessionId}`);
-      assert.equal(h.lamp.current(), LAMP.OFF, "lamp is not off after /exit");
+      await assertOffAfterExit(t, since);
     });
 
     const resumeLike = (what, argsFor) => async (t, since) => {
@@ -345,9 +353,9 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
       assert.equal(h.lamp.current(), LAMP.GREEN, "lamp is not green after /clear");
     });
 
-    scenario("/exit after resume: off", async () => {
+    scenario("/exit after resume: off", async (t, since) => {
       await exitTui();
-      assert.equal(h.lamp.current(), LAMP.OFF, "lamp is not off after /exit");
+      await assertOffAfterExit(t, since);
     });
 
     const hasFork = !!(profile.forkArgs || profile.forkCommand);
@@ -355,9 +363,9 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
 
     scenario(
       "/exit after fork: off",
-      async () => {
+      async (t, since) => {
         await exitTui();
-        assert.equal(h.lamp.current(), LAMP.OFF, "lamp is not off after /exit");
+        await assertOffAfterExit(t, since);
       },
       { skip: hasFork ? false : "no fork command in this TUI" },
     );

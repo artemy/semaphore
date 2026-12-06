@@ -4,7 +4,7 @@
 // endpoint, e.g. a local proxy for debugging.
 export const OPENROUTER_BASE = (process.env.E2E_OPENROUTER_BASE || "https://openrouter.ai/api").replace(/\/+$/, "");
 
-const AGENTS = ["claude", "codex", "copilot", "opencode"];
+const AGENTS = ["antigravity", "claude", "codex", "copilot", "opencode"];
 
 function list(value) {
   return (value ?? "").split(",").map((s) => s.trim()).filter(Boolean);

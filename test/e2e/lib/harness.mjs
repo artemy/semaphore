@@ -43,10 +43,12 @@ export function isolatedEnv({ home, binDir }) {
   // Never leak the outer agent's session into the child (when the tests
   // themselves run inside Claude Code, Codex, ...).
   for (const k of Object.keys(env)) {
-    if (/^(CLAUDECODE|CLAUDE_CODE_|CODEX_|COPILOT_|OPENCODE_)/.test(k)) delete env[k];
+    if (/^(CLAUDECODE|CLAUDE_CODE_|CODEX_|COPILOT_|OPENCODE_|AGY_|ANTIGRAVITY_)/.test(k)) delete env[k];
   }
   delete env.ANTHROPIC_API_KEY;
   delete env.OPENAI_API_KEY;
+  delete env.GEMINI_API_KEY;
+  delete env.GOOGLE_GEMINI_BASE_URL;
   env.PATH = `${binDir}:${process.env.PATH}`;
   env.HOME = home;
   env.USERPROFILE = home;
