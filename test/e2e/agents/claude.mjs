@@ -63,13 +63,17 @@ export default {
 
   ready: /\? for shortcuts/,
   startup: true, // SessionStart: boot, then green.
-  keys: { approve: KEY.ENTER, deny: "4", answer: KEY.ENTER },
+  // denyWithFeedback: highlight "4. No", then Tab ("Tab to amend") opens a
+  // text field for the feedback.
+  keys: { approve: KEY.ENTER, deny: "4", denyWithFeedback: [KEY.DOWN, KEY.DOWN, KEY.DOWN, KEY.TAB], answer: KEY.ENTER },
   // A `Notification` (permission_prompt) once a prompt has waited about 6 s.
   permissionNotificationAfterMs: 6000,
   questionPrompt:
     "Use the AskUserQuestion tool to ask me which color I prefer, with exactly three options: red, yellow, green. Do not write anything else.",
   // No hook runs on approval (README "Known limitations").
   approvedCommandStaysYellow: true,
+  // /compact runs PreCompact (red), then PostCompact with trigger "manual" (green).
+  compactRed: true,
   // Printed on exit: "claude --plugin-dir … --resume <id>".
   sessionIdFromExit: /--resume ([0-9a-f-]{36})/,
   resumeArgs: (id) => ["--resume", id],

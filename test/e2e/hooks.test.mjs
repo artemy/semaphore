@@ -148,6 +148,24 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
       await sleep(config.holdMs);
     };
 
+    /** Type the question prompt (in the profile's question mode) and wait until the question is open. */
+    const askQuestion = async () => {
+      if (profile.questionMode && !h.questionMode) {
+        await h.press(profile.questionMode, "question mode");
+        h.questionMode = true;
+        await sleep(1000);
+      }
+      const asked = Date.now();
+      await h.type(profile.questionPrompt);
+      const first = await h.waitFor(() => turnOutcome(asked), "a question or the end of the turn");
+      if (first === IDLE) {
+        await h.settle();
+        throw new Inconclusive("the turn ended without a question (did the model call the tool?)");
+      }
+      await sleep(config.holdMs);
+      assert.equal(h.lamp.current(), LAMP.YELLOW, "lamp was not blinking yellow while the question was open");
+    };
+
     /** Type /exit, wait for the process to exit, and return the session id to resume. */
     const exitTui = async () => {
       await h.type("/exit");
@@ -232,6 +250,26 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
       { skip: profile.keys.deny ? false : "the permission dialog's only No is Esc, covered below" },
     );
 
+    scenario(
+      "permission, deny with feedback: yellow, red while the agent answers, then green",
+      async (t, since) => {
+        await promptForPermission("touch tui-feedback.txt", since);
+        assert.equal(h.lamp.current(), LAMP.YELLOW, "lamp was not blinking yellow while the prompt was open");
+        await h.press(profile.keys.denyWithFeedback, "deny with feedback");
+        await sleep(1000);
+        const answered = Date.now();
+        // The turn goes on: the model gets the feedback instead of the tool's output.
+        await h.type("Do not run that command. Reply with the single word STOPPED.");
+        await h.waitFor(() => h.firstState([IDLE], answered), `the lamp to turn ${idleName}`);
+        await h.settle();
+        await t.test("red while the agent answers the feedback", { todo: profile.feedbackRed === false ? "known limitation, see README" : false }, () => {
+          assert.ok(h.lamp.states(answered).includes(LAMP.RED), `lamp did not turn red after the feedback${h.describe(since)}`);
+        });
+        assert.equal(h.lamp.current(), IDLE, `lamp is not ${idleName} after the turn`);
+      },
+      { skip: profile.keys.denyWithFeedback ? false : "the permission dialog has no deny-with-feedback option" },
+    );
+
     scenario("Esc on a permission prompt: yellow, then green", async (t, since) => {
       await promptForPermission("touch tui-esc.txt", since);
       assert.equal(h.lamp.current(), LAMP.YELLOW, "lamp was not blinking yellow while the prompt was open");
@@ -267,25 +305,24 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
 
     scenario(
       "question: yellow while asked, then green",
-      async (t, since) => {
-        if (profile.questionMode && !h.questionMode) {
-          await h.press(profile.questionMode, "question mode");
-          h.questionMode = true;
-          await sleep(1000);
-        }
-        const asked = Date.now();
-        await h.type(profile.questionPrompt);
-        const first = await h.waitFor(() => turnOutcome(asked), "a question or the end of the turn");
-        if (first === IDLE) {
-          await h.settle();
-          throw new Inconclusive("the turn ended without a question (did the model call the tool?)");
-        }
-        await sleep(config.holdMs);
-        assert.equal(h.lamp.current(), LAMP.YELLOW, "lamp was not blinking yellow while the question was open");
+      async () => {
+        await askQuestion();
         const answered = Date.now();
         await h.press(profile.keys.answer, "answer");
         await waitTurnEnd(answered);
         assert.equal(h.lamp.current(), IDLE, `lamp is not ${idleName} after the turn`);
+      },
+      { skip: profile.questionPrompt ? false : "no question tool in this TUI" },
+    );
+
+    scenario(
+      "Esc on a question: yellow, then green",
+      async () => {
+        await askQuestion();
+        const pressed = Date.now();
+        await h.press(KEY.ESC, "Esc");
+        await waitIdleAfter(pressed);
+        assert.equal(h.lamp.current(), IDLE, `lamp is not ${idleName} after Esc`);
       },
       { skip: profile.questionPrompt ? false : "no question tool in this TUI" },
     );
@@ -308,6 +345,9 @@ for (const name of config.agents.filter((a) => PROFILES[a])) {
       t.diagnostic(`lamp during /compact: ${JSON.stringify(h.lamp.states(since))}`);
       assert.ok(!h.lamp.states(since).includes(LAMP.OFF), "lamp turned off during /compact");
       assert.equal(h.lamp.current(), IDLE, `lamp is not ${idleName} after /compact`);
+      await t.test("red during /compact", { todo: profile.compactRed ? false : "known limitation: no hook runs when compaction ends, see README" }, () => {
+        assert.ok(h.lamp.states(since).includes(LAMP.RED), `lamp was not red during /compact${h.describe(since)}`);
+      });
     });
 
     scenario("/exit: off", async (t, since) => {

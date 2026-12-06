@@ -64,9 +64,11 @@ export default {
 
   ready: /\? help/,
   startup: false, // The plugin doesn't use sessionStart (README "Known limitations").
-  // deny: 3. "No, and tell Copilot what to do differently".
+  // deny: 3. "No, and tell Copilot what to do differently", with no text,
+  // which cancels the turn. denyWithFeedback: the same option, then text, which
+  // runs userPromptSubmitted (red).
   // interrupt: Esc doesn't stop a running turn; Ctrl+C does ("ctrl+c interrupt").
-  keys: { approve: KEY.ENTER, deny: [KEY.DOWN, KEY.DOWN, KEY.ENTER], answer: KEY.ENTER, interrupt: KEY.CTRL_C },
+  keys: { approve: KEY.ENTER, deny: [KEY.DOWN, KEY.DOWN, KEY.ENTER], denyWithFeedback: [KEY.DOWN, KEY.DOWN, KEY.ENTER], answer: KEY.ENTER, interrupt: KEY.CTRL_C },
   // A `notification` (permission_prompt) right after the permission request.
   permissionNotificationAfterMs: 0,
   questionPrompt:

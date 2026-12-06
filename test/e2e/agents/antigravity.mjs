@@ -71,12 +71,15 @@ export default {
   startup: false,
   sessionEnd: false,
   // deny: "4. No, cancel".
-  keys: { approve: KEY.ENTER, deny: [KEY.DOWN, KEY.DOWN, KEY.DOWN, KEY.ENTER], answer: KEY.ENTER },
+  // denyWithFeedback: highlight "4. No, cancel", then Tab ("tab Amend").
+  keys: { approve: KEY.ENTER, deny: [KEY.DOWN, KEY.DOWN, KEY.DOWN, KEY.ENTER], denyWithFeedback: [KEY.DOWN, KEY.DOWN, KEY.DOWN, KEY.TAB], answer: KEY.ENTER },
   questionPrompt:
     "Use your ask_question tool to ask me which color I prefer, with exactly three options: red, yellow, green. Do not write anything else.",
   // Yellow comes from PreToolUse, and nothing runs on approval (README
   // "Known limitations").
   approvedCommandStaysYellow: true,
+  // /compact calls the model like a turn: PreInvocation (red), then Stop (green).
+  compactRed: true,
   // Printed on exit: "agy --conversation=<id>".
   sessionIdFromExit: /--conversation=([0-9a-f-]{36})/,
   resumeArgs: (id) => [`--conversation=${id}`],

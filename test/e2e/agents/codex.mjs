@@ -89,6 +89,8 @@ export default {
   sessionIdFromExit: /codex resume ([0-9a-f-]{36})/,
   resumeArgs: (id) => ["resume", id],
   forkArgs: (id) => ["fork", id],
+  // /compact runs PreCompact (red), then PostCompact with trigger "manual" (green).
+  compactRed: true,
   // /clear starts a new chat without any hook; the lamp stays as it was.
   clearRestarts: false,
 };

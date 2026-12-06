@@ -15,6 +15,7 @@ const require = createRequire(import.meta.url);
 
 export const KEY = {
   ENTER: "\r",
+  TAB: "\t",
   ESC: "\x1b",
   UP: "\x1b[A",
   DOWN: "\x1b[B",

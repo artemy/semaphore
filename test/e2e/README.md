@@ -66,15 +66,17 @@ In this order, in one run per agent:
 3. Permission approved: yellow while the prompt is open, red after approval, then green.
 4. Slow permission prompt: the prompt stays open past the agent's notification delay (Claude Code about 6 s, Copilot at once), so the `Notification` `permission_prompt` hook runs and sets yellow again. Then approved, then green. Antigravity, Codex and OpenCode have no such hook.
 5. Permission denied (the dialog's "No" option): yellow, then green. Codex skips this: its only "No" is Esc.
-6. Esc on a permission prompt: yellow, then green.
-7. Interrupt while an approved command runs (Esc; Esc twice in OpenCode; Ctrl+C in Copilot, where Esc doesn't stop a running turn): green within 5 s. "Red while it runs" is the known limitation (`todo`) for every agent except OpenCode: no other agent has a hook that runs on approval.
-8. Question: yellow while it is open, then green. Codex switches to Plan mode (Shift+Tab) first, because `request_user_input` only blocks there.
-9. Compact (`/compact`, or ctrl+x c in OpenCode): the lamp never turns off, and is green afterwards.
-10. `/exit`: off. A `todo` for Antigravity, which has no session-end hook (also in 13 and 14).
-11. Resume the session from 10: green (Claude Code also plays the boot animation). A `todo` for Antigravity, Codex and Copilot, which have no session-start hook.
-12. `/clear` in the resumed session, after a short turn: green (Claude Code: off, boot, then green).
-13. `/exit`: off.
-14. Fork the session from 10 (`--fork-session`, `codex fork`, or `/fork` in Antigravity and Copilot), then `/exit`: green, then off. OpenCode has no fork, so it skips this.
+6. Permission denied with feedback ("No", then Tab, in Antigravity and Claude Code; "No, and tell Copilot what to do differently" in Copilot): yellow, red while the agent answers the feedback, then green. Codex and OpenCode skip this: their main-session dialog has no feedback option (in Codex, Esc and "No" end the turn).
+7. Esc on a permission prompt: yellow, then green.
+8. Interrupt while an approved command runs (Esc; Esc twice in OpenCode; Ctrl+C in Copilot, where Esc doesn't stop a running turn): green within 5 s. "Red while it runs" is the known limitation (`todo`) for every agent except OpenCode: no other agent has a hook that runs on approval.
+9. Question: yellow while it is open, then green. Codex switches to Plan mode (Shift+Tab) first, because `request_user_input` only blocks there.
+10. Esc on a question: yellow, then green. In Antigravity and Copilot, Esc dismisses the question but the tool still returns, so the turn goes on (red) and ends (green); in the other agents it ends the turn.
+11. Compact (`/compact`, or ctrl+x c in OpenCode): red while it compacts, never off, and green afterwards. "Red" is a `todo` for Copilot, which has no hook that runs when compaction ends.
+12. `/exit`: off. A `todo` for Antigravity, which has no session-end hook (also in 15 and 16).
+13. Resume the session from 12: green (Claude Code also plays the boot animation). A `todo` for Antigravity, Codex and Copilot, which have no session-start hook.
+14. `/clear` in the resumed session, after a short turn: green (Claude Code: off, boot, then green).
+15. `/exit`: off.
+16. Fork the session from 12 (`--fork-session`, `codex fork`, or `/fork` in Antigravity and Copilot), then `/exit`: green, then off. OpenCode has no fork, so it skips this.
 
 Known failures, which are real gaps in the integrations rather than test problems:
 
