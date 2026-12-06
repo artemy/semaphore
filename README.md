@@ -123,19 +123,20 @@ To set up the hooks without the plugin, merge the `hooks` key from [`hooks/hooks
 <details>
 <summary>Hook events</summary>
 
-| Light        | Hook events                                                            |
-|--------------|------------------------------------------------------------------------|
-| green        | `SessionStart` (after the boot animation), `Stop`, `StopFailure`       |
-| red          | `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure`                |
-| yellow blink | `PermissionRequest`, `Notification` (permission prompts and questions) |
-| off          | `SessionEnd`                                                           |
+| Light        | Hook events                                                                     |
+|--------------|---------------------------------------------------------------------------------|
+| green        | `SessionStart` (after the boot animation), `Stop`, `StopFailure`, `Interrupt` |
+| red          | `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure`                         |
+| yellow blink | `PermissionRequest`, `Notification` (permission prompts and questions)          |
+| off          | `SessionEnd`                                                                    |
 
 `SessionStart` skips compaction, so an automatic compaction mid-turn does not turn the light green.
 
 Known limitations:
 
-- Claude Code has no hook for user interrupts. If you reject a permission prompt or dismiss a question with Esc, the light keeps blinking yellow until your next prompt.
-- Tool calls from background subagents turn the light red, even while a prompt is waiting for you.
+- The `Interrupt` hook needs Claude Code 2.1.335 or later. On older versions, if you press Esc, or reject a permission prompt in a way that ends the turn, the light stays red or yellow until your next prompt.
+- Hooks also run for tool calls made by subagents, and Claude Code has no hook setting to exclude them. A background subagent's tool calls turn the light red, even after Claude Code has stopped (green) or while a prompt is waiting for you (yellow).
+- While a command you approved is running, the light stays yellow and turns red only when the command finishes. Claude Code has no hook that runs when you approve a permission prompt; `PostToolUse` runs after the tool.
 
 </details>
 
